@@ -1,10 +1,17 @@
+import { getServers } from "node:dns";
 import { createApp } from "./app.js";
 import { closeDatabase, connectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
+import { isSrvUri, loopbackOnly } from "./config/mongo-diagnostics.js";
 import { logger } from "./config/logger.js";
 import { ensureIndexes } from "./scripts/create-indexes.js";
 
 async function main() {
+  // Early warning: with mongodb+srv:// Node resolves DNS itself, so a loopback-only server list is a likely cause of
+  // "querySrv ECONNREFUSED". The full explanation is printed if the connection really fails.
+  if (isSrvUri(env.MONGODB_URI) && loopbackOnly()) {
+    logger.warn({ dnsServers: getServers() }, "Node's DNS server list contains only loopback addresses; mongodb+srv:// lookups may fail. Run `npm run db:check`.");
+  }
   await connectDatabase();
   await ensureIndexes().catch((err) => logger.error({ err }, "Index creation failed (continuing)"));
 

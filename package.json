@@ -14,8 +14,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "seed": "tsx src/scripts/seed.ts",
     "indexes": "tsx src/scripts/create-indexes.ts",
+    "db:check": "tsx src/scripts/check-db.ts",
     "test": "vitest run",
-    "e2e": "tsx src/scripts/e2e-check.ts"
+    "e2e": "tsx src/scripts/e2e-check.ts",
+    "dev:node": "node --watch dist/server.js"
   },
   "dependencies": {
     "better-auth": "^1.7.15",
