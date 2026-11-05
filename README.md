@@ -160,3 +160,18 @@ Port 5000 is used by AirPlay on recent macOS. If you see `403` or `EADDRINUSE`, 
 ## Git history
 
 `make-commits.sh` creates the 12 commits in logical steps with your own identity (`git config user.name` and `user.email` must be set). Then create the empty GitHub repository `codewithsiyam/studiospace-server` and run `git push -u origin main`. Never force-push over an existing repository.
+
+## Troubleshooting: `querySrv ECONNREFUSED _mongodb._tcp.<cluster>.mongodb.net`
+
+**What it means.** A `mongodb+srv://` string needs two DNS queries (SRV and TXT). The MongoDB driver does not ask Windows for them: it asks the DNS servers that Node itself lists (`require("dns").getServers()`), directly over UDP. If that list is only `127.0.0.1` and nothing answers DNS there, you get exactly this error. `nslookup`, browsers and `Test-NetConnection` keep working because they use the operating-system resolver, which has other servers.
+
+**Diagnose.** `npm run db:check` prints the DNS servers Node uses, the SRV/TXT result, a TCP test and a real connect + ping, and never prints your password.
+
+**Fix the cause.** A loopback DNS entry is set by something on your PC: a VPN or WARP client, a DNS filter or proxy (AdGuard, Acrylic, dnscrypt), Docker Desktop, WSL or a Hyper-V virtual adapter. Find it with
+`Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object ServerAddresses -contains '127.0.0.1'`, reset that adapter's DNS to automatic (or stop that tool), and open a new terminal.
+
+**Or avoid SRV.** In Atlas: Connect > Drivers > choose "Node.js 2.2.12 or later" and put that standard `mongodb://host1,host2,host3/...` string in `MONGODB_URI`. It needs no SRV/TXT lookup. This is also fine for production.
+
+The server deliberately does not call `dns.setServers()` with public DNS addresses: that would hide a broken network setup, ignore company or VPN DNS rules, and behave differently on every machine.
+
+Other messages: `bad auth` means wrong database user or password (URL-encode special characters); `Server selection timed out` against Atlas usually means your IP is not in Network Access (use `0.0.0.0/0` for Render).
