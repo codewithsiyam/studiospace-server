@@ -1,4 +1,4 @@
-﻿type Req = any;
+type Req = any;
 type Res = any;
 
 let appPromise: Promise<any> | null = null;

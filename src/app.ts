@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 import cors from "cors";
 import * as helmetMod from "helmet";
 import { toNodeHandler } from "better-auth/node";
