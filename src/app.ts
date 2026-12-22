@@ -1,6 +1,6 @@
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
-import helmet from "helmet";
+import * as helmetMod from "helmet";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./auth/auth.js";
 import { corsOptions } from "./config/cors.js";
@@ -17,6 +17,7 @@ import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
 import { newsletterRouter } from "./modules/newsletter/newsletter.routes.js";
 
 export function createApp() {
+  const helmet = ((helmetMod as any).default ?? helmetMod) as () => express.RequestHandler;
   const app = express();
 
   app.disable("x-powered-by");
