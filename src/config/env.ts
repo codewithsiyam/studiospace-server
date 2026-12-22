@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 import { z } from "zod";
 
 const boolString = z
@@ -29,8 +29,11 @@ const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !
 const parsed = schema.safeParse(raw);
 if (!parsed.success) {
   const lines = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
-  console.error(`Invalid environment configuration:\n${lines.join("\n")}`);
-  process.exit(1);
+  const message = `Invalid environment configuration:\n${lines.join("\n")}`;
+  console.error(message);
+  // On Vercel, exiting kills the function with an opaque 500; throw so logs show the real cause.
+  if (!process.env.VERCEL) process.exit(1);
+  throw new Error(message);
 }
 
 const data = parsed.data;
